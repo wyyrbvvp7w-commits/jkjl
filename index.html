@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🎄 MERRY CHRISTMAS ICHIBAN KUJI 🎀</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-pink-light: #fff0f5;
+      --bg-pink-mid: #ffd6e7;
+      --pink-main: #ff7eb3;
+      --pink-deep: #ff4d94;
+      --pink-soft: #ffb3d1;
+      --gold: #f5b041;
+      --gold-light: #fdebd0;
+      --text-dark: #4a2c3a;
+      --text-muted: #8c6275;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: linear-gradient(180deg, #ffe6f0 0%, #fff5f9 50%, #ffdce9 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      padding: 20px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* 상단 헤더 */
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .badge-xmas {
+      display: inline-block;
+      background: var(--white);
+      color: var(--pink-deep);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(255, 126, 179, 0.2);
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    h1 {
+      font-family: 'Jua', sans-serif;
+      font-size: 28px;
+      color: var(--pink-deep);
+      text-shadow: 2px 2px 0px #ffffff, 0 4px 12px rgba(255, 77, 148, 0.25);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .reset-btn {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--pink-soft);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    /* 남은 티켓 현황 바 */
+    .status-bar {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(6px);
+      border: 2px solid #ffc2dc;
+      border-radius: 18px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 16px rgba(255, 126, 179, 0.12);
+    }
+
+    .status-text {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .status-count {
+      font-family: 'Jua', sans-serif;
+      font-size: 20px;
+      color: var(--pink-deep);
+    }
+
+    /* 라인업 보드 (A~F) */
+    .lineup-section {
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 20px;
+      padding: 14px;
+      border: 1.5px solid #ffd1e4;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--pink-deep);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lineup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .prize-chip {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1.5px solid #ffe0ed;
+      transition: all 0.2s;
+    }
+
+    .prize-chip.high-tier {
+      border-color: #f8c471;
+      background: linear-gradient(135deg, #fffdf9 0%, #fef5e7 100%);
+    }
+
+    .prize-chip.sold-out {
+      opacity: 0.45;
+      filter: grayscale(0.7);
+    }
+
+    .grade-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Jua', sans-serif;
+      font-size: 16px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .high-tier .grade-badge {
+      background: linear-gradient(135deg, #ff7eb3, #ffb347);
+      color: white;
+      box-shadow: 0 2px 6px rgba(255, 126, 179, 0.35);
+    }
+
+    .low-tier .grade-badge {
+      background: #ffe0ed;
+      color: var(--pink-deep);
+    }
+
+    .prize-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .prize-name {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .prize-rem {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* 쿠지 뽑기 박스 영역 */
+    .kuji-box-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tickets-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      width: 100%;
+      margin-bottom: 22px;
+    }
+
+    .ticket-envelope {
+      aspect-ratio: 3 / 4;
+      background: linear-gradient(145deg, #ff9ec7 0%, #ff75b0 100%);
+      border-radius: 10px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 5px 12px rgba(255, 117, 176, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .ticket-envelope:hover:not(.opened) {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 8px 16px rgba(255, 77, 148, 0.4);
+    }
+
+    .ticket-envelope::before {
+      content: '';
+      position: absolute;
+      top: 28%;
+      left: 0;
+      right: 0;
+      border-top: 1.5px dashed rgba(255, 255, 255, 0.75);
+    }
+
+    .ticket-num {
+      font-family: 'Jua', sans-serif;
+      color: white;
+      font-size: 15px;
+      margin-top: 10px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    .ticket-envelope.opened {
+      background: #f3dce6;
+      border-color: #e6c3d2;
+      box-shadow: none;
+      cursor: default;
+      opacity: 0.55;
+    }
+
+    .ticket-envelope.opened .ticket-num {
+      color: #a37c8d;
+      text-shadow: none;
+      font-size: 12px;
+    }
+
+    /* 획득한 선물 내역 */
+    .history-section {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 20px;
+      padding: 14px;
+      border: 1.5px solid #ffd1e4;
+    }
+
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 34px;
+      align-items: center;
+    }
+
+    .history-empty {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .history-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #ffe6f0;
+      color: var(--pink-deep);
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .history-tag.high {
+      background: linear-gradient(135deg, #ff7eb3, #ffae42);
+      color: white;
+    }
+
+    /* =========================================
+       쿠지 뜯기 인터랙션 모달 (핵심 연출)
+    ========================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 28, 42, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .tear-stage {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .guide-bubble {
+      background: white;
+      color: var(--pink-deep);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      animation: bounce 1.4s infinite;
+    }
+
+    /* 실제 쿠지 종이 카드 */
+    .kuji-paper {
+      width: 280px;
+      height: 380px;
+      position: relative;
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      background: white;
+    }
+
+    /* 안쪽 결과 화면 */
+    .kuji-inside {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at center, #ffffff 0%, #fff0f6 100%);
+    }
+
+    .kuji-inside.high-result {
+      background: radial-gradient(circle at center, #fffef9 0%, #ffe6f2 60%, #ffd59e 100%);
+    }
+
+    .result-tier-label {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .high-result .result-tier-label {
+      background: linear-gradient(90deg, #ff6fa5, #f5b041);
+      color: white;
+    }
+
+    .low-result .result-tier-label {
+      background: #ffd6e7;
+      color: var(--pink-deep);
+    }
+
+    .result-grade {
+      font-family: 'Jua', sans-serif;
+      font-size: 88px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .high-result .result-grade {
+      background: linear-gradient(180deg, #ff4d94 0%, #f39c12 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 8px rgba(255, 77, 148, 0.25));
+    }
+
+    .low-result .result-grade {
+      color: var(--pink-main);
+    }
+
+    .result-prize-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+
+    .result-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* 겉면 덮개 (뜯어지는 부분) */
+    .kuji-cover {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, #ff9ec7 0%, #ff6fa8 100%);
+      display: flex;
+      flex-direction: column;
+      z-index: 2;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+      transform-origin: bottom center;
+    }
+
+    .kuji-cover.peeled {
+      transform: translateY(105%) rotateX(-25deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* 상단 절취선 트랙 */
+    .tear-strip {
+      height: 82px;
+      background: linear-gradient(180deg, #ff85b8 0%, #ff6fa8 100%);
+      border-bottom: 3px dashed #ffffff;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .tear-progress-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+
+    .tear-handle {
+      position: absolute;
+      left: 12px;
+      width: 44px;
+      height: 44px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      z-index: 3;
+    }
+
+    .tear-hint-text {
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding-left: 34px;
+    }
+
+    .cover-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: white;
+      text-align: center;
+    }
+
+    .cover-logo {
+      font-family: 'Jua', sans-serif;
+      font-size: 30px;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 8px rgba(180, 30, 90, 0.25);
+    }
+
+    .cover-sub {
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* 모달 하단 버튼 */
+    .modal-actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: var(--pink-deep);
+      color: white;
+      border: none;
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(255, 77, 148, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-dark);
+      border: none;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <button class="reset-btn" onclick="resetGame()">초기화</button>
+      <div class="badge-xmas">🎄 MERRY CHRISTMAS EVENT 🎀</div>
+      <h1>두근두근 크리스마스 쿠지</h1>
+      <p class="subtitle">원하는 티켓을 골라 절취선을 찢어보세요!</p>
+    </header>
+
+    <!-- 남은 티켓 수 -->
+    <div class="status-bar">
+      <span class="status-text">🎁 남은 쿠지 티켓</span>
+      <span><span class="status-count" id="remainCount">10</span> / <span id="totalCount">10</span>장</span>
+    </div>
+
+    <!-- 경품 라인업 현황 -->
+    <section class="lineup-section">
+      <div class="section-title">✨ 경품 라인업 (A~C 상위상 / D~F 하위상)</div>
+      <div class="lineup-grid" id="lineupGrid"></div>
+    </section>
+
+    <!-- 쿠지 상자 (티켓 선택) -->
+    <section class="kuji-box-area">
+      <div class="tickets-grid" id="ticketsGrid"></div>
+
+      <!-- 획득 내역 -->
+      <div class="history-section">
+        <div class="section-title">💖 지금까지 뽑은 선물</div>
+        <div class="history-list" id="historyList">
+          <span class="history-empty">아직 뽑은 쿠지가 없어요!</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 쿠지 뜯기 모달 -->
+  <div class="modal-overlay" id="tearModal">
+    <div class="tear-stage">
+      <div class="guide-bubble" id="guideBubble">👉 점선을 오른쪽 끝까지 밀어서 찢기!</div>
+
+      <div class="kuji-paper">
+        <!-- 결과 내용 -->
+        <div class="kuji-inside" id="kujiInside">
+          <span class="result-tier-label" id="resultTierLabel">상위상 당첨!</span>
+          <div class="result-grade" id="resultGrade">A</div>
+          <div class="result-prize-title" id="resultPrizeTitle">A상 선물</div>
+          <div class="result-desc" id="resultDesc">축하합니다! 메리 크리스마스 🎄</div>
+        </div>
+
+        <!-- 뜯기 전 앞면 커버 -->
+        <div class="kuji-cover" id="kujiCover">
+          <div class="tear-strip" id="tearStrip">
+            <div class="tear-progress-fill" id="tearProgress"></div>
+            <div class="tear-handle" id="tearHandle">✂️</div>
+            <span class="tear-hint-text">밀어서 뜯기 ➔➔</span>
+          </div>
+          <div class="cover-body">
+            <div class="cover-logo">ICHIBAN<br>KUJI</div>
+            <div class="cover-sub" id="coverTicketNum">No. 1</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" id="quickOpenBtn" onclick="completeTear()">바로 뜯기</button>
+        <button class="btn-primary" id="confirmBtn" style="display:none;" onclick="closeModal()">확인 & 보관하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ==========================================
+     * [커스터마이징 영역] 여기만 수정하시면 됩니다!
+     * ==========================================
+     * grade: 등급 (A~F)
+     * name: 상품 이름 (나중에 정해지면 여기 텍스트만 바꾸세요!)
+     * count: 해당 등수의 총 티켓 개수 (전체 합계가 티켓 수가 됩니다)
+     * isHigh: C상까지는 true(상위상 연출), D상부터는 false(하위상 연출)
+     */
+    const PRIZE_CONFIG = [
+      { grade: 'A', name: 'A상 (미정)', count: 1, isHigh: true },
+      { grade: 'B', name: 'B상 (미정)', count: 1, isHigh: true },
+      { grade: 'C', name: 'C상 (미정)', count: 2, isHigh: true },
+      { grade: 'D', name: 'D상 (미정)', count: 2, isHigh: false },
+      { grade: 'E', name: 'E상 (미정)', count: 2, isHigh: false },
+      { grade: 'F', name: 'F상 (미정)', count: 2, isHigh: false },
+    ];
+
+    let deck = [];          // 셔플된 전체 쿠지 덱
+    let openedIndices = []; // 이미 뽑은 티켓 번호들
+    let wonPrizes = [];     // 획득한 경품 목록
+    let currentTicketIdx = null;
+    let isPeeled = false;
+
+    // 덱 초기화 및 완전 랜덤 셔플 (Fisher-Yates 알고리즘)
+    function initGame() {
+      deck = [];
+      PRIZE_CONFIG.forEach(item => {
+        for (let i = 0; i < item.count; i++) {
+          deck.push({ ...item });
+        }
+      });
+
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+
+      openedIndices = [];
+      wonPrizes = [];
+      renderAll();
+    }
+
+    function resetGame() {
+      if (confirm('모든 뽑기 기록을 초기화하고 새로 섞을까요?')) {
+        initGame();
+      }
+    }
+
+    function renderAll() {
+      renderStatus();
+      renderLineup();
+      renderTickets();
+      renderHistory();
+    }
+
+    function renderStatus() {
+      document.getElementById('totalCount').textContent = deck.length;
+      document.getElementById('remainCount').textContent = deck.length - openedIndices.length;
+    }
+
+    function renderLineup() {
+      const grid = document.getElementById('lineupGrid');
+      grid.innerHTML = '';
+
+      PRIZE_CONFIG.forEach(item => {
+        const wonCount = wonPrizes.filter(p => p.grade === item.grade).length;
+        const remain = item.count - wonCount;
+
+        const chip = document.createElement('div');
+        chip.className = `prize-chip ${item.isHigh ? 'high-tier' : 'low-tier'} ${remain === 0 ? 'sold-out' : ''}`;
+        chip.innerHTML = `
+          <div class="grade-badge">${item.grade}</div>
+          <div class="prize-info">
+            <div class="prize-name">${item.name}</div>
+            <div class="prize-rem">남은 수량: ${remain} / ${item.count}</div>
+          </div>
+        `;
+        grid.appendChild(chip);
+      });
+    }
+
+    function renderTickets() {
+      const grid = document.getElementById('ticketsGrid');
+      grid.innerHTML = '';
+
+      deck.forEach((item, idx) => {
+        const isOpened = openedIndices.includes(idx);
+        const ticket = document.createElement('div');
+        ticket.className = `ticket-envelope ${isOpened ? 'opened' : ''}`;
+        ticket.innerHTML = `<span class="ticket-num">${isOpened ? item.grade + '상' : '#' + (idx + 1)}</span>`;
+
+        if (!isOpened) {
+          ticket.onclick = () => openTearModal(idx);
+        }
+        grid.appendChild(ticket);
+      });
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      if (wonPrizes.length === 0) {
+        list.innerHTML = '<span class="history-empty">아직 뽑은 쿠지가 없어요!</span>';
+        return;
+      }
+
+      list.innerHTML = '';
+      wonPrizes.forEach(p => {
+        const tag = document.createElement('span');
+        tag.className = `history-tag ${p.isHigh ? 'high' : ''}`;
+        tag.textContent = `${p.grade}상 · ${p.name}`;
+        list.appendChild(tag);
+      });
+    }
+
+    /* =========================================
+       쿠지 뜯기 제스처 로직
+    ========================================= */
+    const tearStrip = document.getElementById('tearStrip');
+    const tearHandle = document.getElementById('tearHandle');
+    const tearProgress = document.getElementById('tearProgress');
+    const kujiCover = document.getElementById('kujiCover');
+
+    let isDragging = false;
+    let startX = 0;
+
+    function openTearModal(idx) {
+      currentTicketIdx = idx;
+      isPeeled = false;
+      const prize = deck[idx];
+
+      // 결과 데이터 미리 세팅
+      const inside = document.getElementById('kujiInside');
+      inside.className = `kuji-inside ${prize.isHigh ? 'high-result' : 'low-result'}`;
+      document.getElementById('resultTierLabel').textContent = prize.isHigh ? '✨ 상위상 당첨! ✨' : '🎀 하위상 당첨 🎀';
+      document.getElementById('resultGrade').textContent = prize.grade;
+      document.getElementById('resultPrizeTitle').textContent = prize.name;
+      document.getElementById('resultDesc').textContent = prize.isHigh
+        ? '대박!! 상위 등급 선물을 뽑았어요! 🎉'
+        : '귀여운 선물 당첨! 메리 크리스마스 🎄';
+
+      // 커버 초기화
+      kujiCover.classList.remove('peeled');
+      tearHandle.style.transform = 'translateX(0px)';
+      tearProgress.style.width = '0%';
+      document.getElementById('coverTicketNum').textContent = `TICKET #${idx + 1}`;
+      document.getElementById('guideBubble').textContent = '👉 점선을 오른쪽 끝까지 밀어서 찢기!';
+      document.getElementById('quickOpenBtn').style.display = 'inline-block';
+      document.getElementById('confirmBtn').style.display = 'none';
+
+      document.getElementById('tearModal').classList.add('active');
+    }
+
+    function handleDragStart(clientX) {
+      if (isPeeled) return;
+      isDragging = true;
+      startX = clientX;
+    }
+
+    function handleDragMove(clientX) {
+      if (!isDragging || isPeeled) return;
+      const maxSlide = tearStrip.offsetWidth - 68;
+      let delta = clientX - startX;
+      if (delta < 0) delta = 0;
+      if (delta > maxSlide) delta = maxSlide;
+
+      const percent = (delta / maxSlide) * 100;
+      tearHandle.style.transform = `translateX(${delta}px)`;
+      tearProgress.style.width = `${percent}%`;
+
+      // 80% 이상 찢으면 자동 개봉
+      if (percent >= 80) {
+        isDragging = false;
+        completeTear();
+      }
+    }
+
+    function handleDragEnd() {
+      if (!isDragging || isPeeled) return;
+      isDragging = false;
+      // 끝까지 못 찢었으면 원래 위치로 복귀
+      tearHandle.style.transform = 'translateX(0px)';
+      tearProgress.style.width = '0%';
+    }
+
+    // 마우스 이벤트
+    tearStrip.addEventListener('mousedown', e => handleDragStart(e.clientX));
+    window.addEventListener('mousemove', e => handleDragMove(e.clientX));
+    window.addEventListener('mouseup', handleDragEnd);
+
+    // 모바일 터치 이벤트
+    tearStrip.addEventListener('touchstart', e => handleDragStart(e.touches[0].clientX), { passive: true });
+    window.addEventListener('touchmove', e => handleDragMove(e.touches[0].clientX), { passive: true });
+    window.addEventListener('touchend', handleDragEnd);
+
+    // 개봉 완료 연출
+    function completeTear() {
+      if (isPeeled) return;
+      isPeeled = true;
+
+      tearHandle.style.transform = `translateX(${tearStrip.offsetWidth - 68}px)`;
+      tearProgress.style.width = '100%';
+      kujiCover.classList.add('peeled');
+
+      const prize = deck[currentTicketIdx];
+      document.getElementById('guideBubble').textContent = prize.isHigh ? '🎉 축하합니다!! 상위상 당첨!! 🎉' : '💖 짠! 결과가 공개되었어요!';
+      document.getElementById('quickOpenBtn').style.display = 'none';
+      document.getElementById('confirmBtn').style.display = 'inline-block';
+
+      // 폭죽 효과 (상위상일 때 훨씬 화려하게)
+      if (typeof confetti === 'function') {
+        if (prize.isHigh) {
+          confetti({
+            particleCount: 110,
+            spread: 80,
+            origin: { y: 0.6 },
+            colors: ['#ff4d94', '#ffb3d1', '#ffd700', '#ffffff']
+          });
+        } else {
+          confetti({
+            particleCount: 35,
+            spread: 50,
+            origin: { y: 0.65 },
+            colors: ['#ff9ec7', '#ffd6e7', '#ffffff']
+          });
+        }
+      }
+    }
+
+    function closeModal() {
+      if (currentTicketIdx !== null && !openedIndices.includes(currentTicketIdx)) {
+        openedIndices.push(currentTicketIdx);
+        wonPrizes.push(deck[currentTicketIdx]);
+      }
+      document.getElementById('tearModal').classList.remove('active');
+      renderAll();
+    }
+
+    // 앱 시작
+    initGame();
+  </script>
+</body>
+</html>
+
